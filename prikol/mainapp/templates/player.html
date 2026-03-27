@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document</title>
+    </head>
+    <body>
+        <h1 id="h"></h1>
+        <button><a href="{% url 'host' %}">host</a></button>
+    </body>
+    <script>
+        const socket = new WebSocket("ws://127.0.0.1:8000/ws/stream/")
+        socket.onmessage = function(e){
+            const data = JSON.parse(e.data)
+        }
+        
+    </script>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document</title>
+    </head>
+    <body>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token%}
+            {{form.as_p}}
+            <input type="submit">
+        </form>
+
+        <hr>
+
+        <h1>Создание плейлиста</h1>
+        <input type="text" placeholder="Гражданская оборона" id="PlaylistName">
+        <button onclick="createPlayList()"> Создать</button>
+        
+        <hr>
+         
+        <button><a href="{% url 'player' %}">player</a></button>
+
+        <hr>
+
+        <ul id="playlists">
+            {% for playlist in playlists%}
+                <li><h2>{{playlist.title}}</h2></li>
+            {% endfor %}
+        </ul>
+    </body>
+    <script>
+        const socket = new WebSocket("ws://127.0.0.1:8000/ws/stream/")
+
+        socket.onmessage = function(e){
+            const data = JSON.parse(e.data)
+            if(data.event === "playListCreated"){
+                let playlist = document.createElement("li")
+                playlist.onclick = selectPlaylist
+                let playlist_title = document.createElement("h2")
+                playlist_title.innerText = data.title
+                playlist.appendChild(playlist_title)
+                document.getElementById("playlists").appendChild(playlist)
+            }
+            else if(data.event === "playListAlreadyExists"){
+                alert("Плейлист уже существует")
+            }
+        }
+
+        function createPlayList(){
+            const title = document.getElementById("PlaylistName").value
+            socket.send(JSON.stringify({"action" : "createPlaylist", "title" : title}))
+        }
+        function selectPlaylist(){
+
+        }
+    </script>
+</html>
